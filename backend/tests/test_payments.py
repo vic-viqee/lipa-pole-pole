@@ -244,10 +244,9 @@ class CurrentAppTests(unittest.TestCase):
         self.assertEqual(self.payment_state(self.plan_a), before)
 
         # vendor B cannot initiate STK for vendor A tracking token (public tracking token tied to A's plan)
-        with patch("api.v1.payments.get_access_token", new=AsyncMock(return_value="tok")), \
-             patch("api.v1.payments.mpesa_stk_push", new=AsyncMock(return_value={
-                 "CheckoutRequestID": "x", "MerchantRequestID": "y", "ResponseDescription": "ok"
-             })):
+        with patch("api.v1.payments.initiate_stk_push", new=AsyncMock(return_value={
+            "checkout_request_id": "x", "reference": "LPP-PLAN-1-1", "status": "PENDING", "raw": {}
+        })):
             status, data = run(app_request(
                 self.env, "POST", f"/api/v1/payments/mpesa/stk/track-a",
                 body={"phone": "254712345678", "amount": 100},
@@ -283,10 +282,9 @@ class CurrentAppTests(unittest.TestCase):
                 validate_kenyan_phone(bad)  # type: ignore
 
         # STK endpoint uses same validation (mock Daraja so no real API call)
-        with patch("api.v1.payments.get_access_token", new=AsyncMock(return_value="tok")), \
-             patch("api.v1.payments.mpesa_stk_push", new=AsyncMock(return_value={
-                 "CheckoutRequestID": "ws_VALID", "MerchantRequestID": "y", "ResponseDescription": "ok"
-             })):
+        with patch("api.v1.payments.initiate_stk_push", new=AsyncMock(return_value={
+            "checkout_request_id": "ws_VALID", "reference": "LPP-PLAN-1-1", "status": "PENDING", "raw": {}
+        })):
             status, data = run(app_request(
                 self.env, "POST", "/api/v1/payments/mpesa/stk/track-a",
                 body={"phone": "254112345678", "amount": 100},
@@ -295,15 +293,13 @@ class CurrentAppTests(unittest.TestCase):
             self.assertEqual(status, 200, data)
 
         for bad in ("25471234567", "2547123456789", "12345"):
-            with patch("api.v1.payments.get_access_token", new=AsyncMock()) as ga, \
-                 patch("api.v1.payments.mpesa_stk_push", new=AsyncMock()) as sp:
+            with patch("api.v1.payments.initiate_stk_push", new=AsyncMock()) as sp:
                 status, data = run(app_request(
                     self.env, "POST", "/api/v1/payments/mpesa/stk/track-a",
                     body={"phone": bad, "amount": 100},
                     headers={"Content-Type": "application/json"},
                 ))
                 self.assertEqual(status, 400, (bad, data))
-                ga.assert_not_called()
                 sp.assert_not_called()
 
 

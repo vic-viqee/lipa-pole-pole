@@ -233,6 +233,10 @@ def make_env(db_conn: sqlite3.Connection, **overrides) -> dict[str, Any]:
         "MPESA_SHORTCODE": "174379",
         "MPESA_PASSKEY": "test-passkey",
         "MPESA_CALLBACK_URL": "https://example.test/callback",
+        "FLUXPAY_API_KEY": "test-key",
+        "FLUXPAY_API_SECRET": "test-secret",
+        "FLUXPAY_BASE_URL": "https://example.test",
+        "FLUXPAY_WEBHOOK_SECRET": "test-webhook-secret",
         "ENVIRONMENT": "test",
         "FRONTEND_URL": "http://localhost:5173",
     }

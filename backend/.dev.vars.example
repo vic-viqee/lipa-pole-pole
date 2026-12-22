@@ -1,0 +1,17 @@
+SECRET_KEY=change-me
+ENVIRONMENT=development
+FRONTEND_URL=http://localhost:5173
+
+# FluxPay (separate business/credentials for this project). UI-first setup in FluxPay dashboard.
+FLUXPAY_API_KEY=
+FLUXPAY_API_SECRET=
+FLUXPAY_BASE_URL=https://fluxpay-backend.onrender.com
+FLUXPAY_WEBHOOK_SECRET=
+FLUXPAY_TIMEOUT_SECONDS=20
+
+# Legacy Daraja vars (rollback only; not used by FluxPay STK path)
+# MPESA_CONSUMER_KEY=
+# MPESA_CONSUMER_SECRET=
+# MPESA_SHORTCODE=
+# MPESA_PASSKEY=
+# MPESA_CALLBACK_URL=

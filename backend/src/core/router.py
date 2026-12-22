@@ -104,6 +104,30 @@ def match_route(
     return None
 
 
+async def parse_raw_body(request) -> bytes:
+    """Read the request body exactly once as raw bytes.
+
+    FluxPay webhook signature verification requires the exact bytes received.
+    The handler must call this before any JSON parsing.
+    """
+    # Prefer bytes() when available; fall back to text() for runtimes that expose only text.
+    bytes_fn = getattr(request, "bytes", None)
+    if callable(bytes_fn):
+        body = await bytes_fn()
+        if isinstance(body, bytes):
+            return body
+        if isinstance(body, bytearray):
+            return bytes(body)
+        return str(body).encode("utf-8")
+
+    body = await request.text()
+    if isinstance(body, bytes):
+        return body
+    if isinstance(body, bytearray):
+        return bytes(body)
+    return str(body).encode("utf-8")
+
+
 async def parse_json_body(request) -> dict[str, Any]:
     text = await request.text()
     return json.loads(text)

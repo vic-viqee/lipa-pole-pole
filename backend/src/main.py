@@ -27,6 +27,11 @@ class Default(WorkerEntrypoint):
             "MPESA_SHORTCODE",
             "MPESA_PASSKEY",
             "MPESA_CALLBACK_URL",
+            "FLUXPAY_API_KEY",
+            "FLUXPAY_API_SECRET",
+            "FLUXPAY_BASE_URL",
+            "FLUXPAY_WEBHOOK_SECRET",
+            "FLUXPAY_TIMEOUT_SECONDS",
             "ACCESS_TOKEN_EXPIRE_MINUTES",
             "ASSETS",
         ):

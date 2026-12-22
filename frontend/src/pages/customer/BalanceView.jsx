@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
-import { trackPlan, getPaymentsPublic, initiateMpesaPayment } from '../../services/paymentService'
+import { trackPlan, getPaymentsPublic, initiateMpesaPayment, getMpesaPaymentStatus } from '../../services/paymentService'
 import { Button } from '../../components/ui'
 import './BalanceView.css'
 
@@ -72,6 +72,7 @@ export default function BalanceView() {
   const [paySuccess, setPaySuccess] = useState('')
   const [polling, setPolling] = useState(false)
   const [pollTicksLeft, setPollTicksLeft] = useState(0)
+  const [lastCheckoutId, setLastCheckoutId] = useState('')
   const [showConfetti, setShowConfetti] = useState(false)
   const [confettiPieces] = useState(generateConfetti)
 
@@ -107,6 +108,19 @@ export default function BalanceView() {
     if (!polling || pollTicksLeft <= 0) return
     const id = setInterval(async () => {
       try {
+        if (lastCheckoutId) {
+          try {
+            const statusRes = await getMpesaPaymentStatus(lastCheckoutId)
+            const s = String(statusRes?.data?.status || '').toLowerCase()
+            if (s === 'failed') {
+              setPayError(statusRes?.data?.failureReason || 'Payment failed. Please try again.')
+              setPolling(false)
+              return
+            }
+          } catch {
+            // Fallback to plan refresh below.
+          }
+        }
         const latest = await refreshPublicData()
         setPollTicksLeft((ticks) => ticks - 1)
         if (latest.status === 'completed') setPolling(false)
@@ -115,7 +129,7 @@ export default function BalanceView() {
       }
     }, 10000)
     return () => clearInterval(id)
-  }, [polling, pollTicksLeft, refreshPublicData])
+  }, [polling, pollTicksLeft, refreshPublicData, lastCheckoutId])
 
   useEffect(() => {
     if (pollTicksLeft <= 0) setPolling(false)
@@ -147,12 +161,14 @@ export default function BalanceView() {
 
     try {
       setPaying(true)
-      await initiateMpesaPayment(trackingToken, phone, Math.floor(amount))
+      const res = await initiateMpesaPayment(trackingToken, phone, Math.floor(amount))
+      const checkoutId = res?.data?.checkout_request_id || ''
+      if (checkoutId) setLastCheckoutId(checkoutId)
       setPaySuccess('M-Pesa STK push sent! Check your phone and enter your PIN to complete payment.')
       setPayAmount('')
       await refreshPublicData()
       setPolling(true)
-      setPollTicksLeft(9)
+      setPollTicksLeft(12)
     } catch (err) {
       setPayError(err.response?.data?.detail || 'Failed to initiate payment. Please try again.')
     } finally {

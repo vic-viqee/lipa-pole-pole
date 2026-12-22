@@ -56,6 +56,9 @@ CREATE TABLE IF NOT EXISTS payments (
     mpesa_receipt_number TEXT,
     mpesa_result_code TEXT,
     mpesa_result_desc TEXT,
+    checkout_request_id TEXT,
+    reference TEXT,
+    failure_reason TEXT,
     recorded_by_vendor_id INTEGER,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY (plan_id) REFERENCES installment_plans(id),
@@ -68,6 +71,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_mpesa_receipt_unique
     ON payments(mpesa_receipt_number)
     WHERE mpesa_receipt_number IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_payments_recorded_by_vendor ON payments(recorded_by_vendor_id);
+CREATE INDEX IF NOT EXISTS idx_payments_checkout_request ON payments(checkout_request_id);
+CREATE INDEX IF NOT EXISTS idx_payments_reference ON payments(reference);
 
 CREATE TABLE IF NOT EXISTS mpesa_stk_requests (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -77,10 +82,17 @@ CREATE TABLE IF NOT EXISTS mpesa_stk_requests (
     phone TEXT NOT NULL,
     requested_amount INTEGER NOT NULL,
     status TEXT NOT NULL DEFAULT 'pending',
+    provider TEXT NOT NULL DEFAULT 'daraja',
+    reference TEXT,
+    idempotency_key TEXT,
+    failure_reason TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT,
     processed_at TEXT,
     FOREIGN KEY (plan_id) REFERENCES installment_plans(id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_stk_checkout_request ON mpesa_stk_requests(checkout_request_id);
 CREATE INDEX IF NOT EXISTS idx_stk_plan_id ON mpesa_stk_requests(plan_id);
+CREATE INDEX IF NOT EXISTS idx_stk_reference ON mpesa_stk_requests(reference);
+CREATE INDEX IF NOT EXISTS idx_stk_provider ON mpesa_stk_requests(provider);

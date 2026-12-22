@@ -28,6 +28,9 @@ __pycache__/
 *.py[cod]
 *.env
 backend/.env
+.dev.vars
+*.dev.vars
+.wrangler/
 database.db
 database.db-shm
 database.db-wal
