@@ -4,7 +4,7 @@ import time
 from datetime import datetime, timezone
 from typing import Any
 
-from js import AbortController, AbortError, AbortSignal, Object, fetch, setTimeout
+from js import AbortController, AbortSignal, Object, fetch, setTimeout
 from pyodide.ffi import to_js as _to_js
 
 DEFAULT_MPESA_BASE_URL = "https://sandbox.safaricom.co.ke"
@@ -74,7 +74,7 @@ async def _daraja_fetch(url: str, options: dict[str, Any], timeout_seconds: int,
         return await fetch(url, _js(opts))
     except Exception as exc:
         name = getattr(exc, "name", "")
-        if name == "AbortError" or isinstance(exc, AbortError) if "AbortError" in globals() else False:
+        if name == "AbortError":
             raise MpesaTimeoutError(f"{operation} timed out") from exc
         # Workers/Pyodide may surface aborts differently; keep message generic and non-sensitive.
         if "abort" in str(exc).lower() or "timeout" in str(exc).lower():

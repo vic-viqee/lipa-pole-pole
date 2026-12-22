@@ -3,7 +3,7 @@ import hmac
 import json
 from typing import Any
 
-from js import AbortError, AbortSignal, Object, fetch
+from js import Object, fetch
 from pyodide.ffi import to_js as _to_js
 
 from services.mpesa import MpesaError, MpesaTimeoutError, _daraja_fetch, _format_phone

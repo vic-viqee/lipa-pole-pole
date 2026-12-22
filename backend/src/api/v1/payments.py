@@ -1,4 +1,6 @@
+import json
 from datetime import datetime, timezone
+from typing import Any
 
 from core.config import get_settings
 from core.deps import extract_token, get_current_vendor, get_d1
@@ -481,7 +483,7 @@ async def stk_push(request, env, params):
         "INSERT INTO mpesa_stk_requests "
         "(checkout_request_id, merchant_request_id, plan_id, phone, requested_amount, status, provider, reference, idempotency_key, created_at, updated_at) "
         "VALUES (?, ?, ?, ?, ?, 'initiating', 'fluxpay', ?, ?, ?, ?)",
-        placeholder_checkout, None, plan["id"], phone.strip(), amount_cents, reference, idempotency_key, now, now,
+        placeholder_checkout, "", plan["id"], phone.strip(), amount_cents, reference, idempotency_key, now, now,
     )
 
     try:
